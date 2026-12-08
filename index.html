@@ -1,0 +1,230 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mangaklandestin2 - Baca Manga Indonesia</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#100e16;color:#f7f3ff;
+ font-family:Arial,sans-serif
+}
+header{
+ background:#1b1725;padding:18px 6%;
+ display:flex;align-items:center;justify-content:space-between;
+ position:sticky;top:0;z-index:5;
+ border-bottom:1px solid #30263d
+}
+.logo{font-size:27px;font-weight:bold;color:#bd91ff}
+nav a{color:#ddd;text-decoration:none;margin-left:18px;font-size:14px}
+main{max-width:1100px;margin:auto;padding:25px 18px}
+.hero{
+ background:linear-gradient(120deg,#372050,#171321);
+ padding:35px 25px;border-radius:17px;margin-bottom:30px
+}
+.hero h1{font-size:32px;margin:0 0 12px}
+.hero p{color:#c9bad8}
+input{
+ width:100%;padding:14px;border-radius:10px;
+ border:1px solid #443653;background:#211b2c;
+ color:white;margin:12px 0
+}
+button{
+ background:#a66af0;color:white;border:0;
+ border-radius:8px;padding:10px 15px;
+ cursor:pointer;font-weight:bold
+}
+button:hover{background:#8549d0}
+.filters{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0 25px}
+.filters button{background:#292235}
+.filters button.active{background:#9559d9}
+h2{font-size:21px;margin-top:30px}
+.grid{
+ display:grid;grid-template-columns:repeat(4,1fr);gap:16px
+}
+.card{
+ background:#1d1927;border-radius:12px;overflow:hidden;
+ cursor:pointer;transition:.2s
+}
+.card:hover{transform:translateY(-4px)}
+.cover{
+ height:185px;display:flex;align-items:center;
+ justify-content:center;text-align:center;
+ padding:15px;font-size:23px;font-weight:bold;
+ background:linear-gradient(145deg,#673b8c,#21152e)
+}
+.card:nth-child(3n) .cover{
+ background:linear-gradient(145deg,#985b70,#292039)
+}
+.card:nth-child(2n) .cover{
+ background:linear-gradient(145deg,#315b78,#21152e)
+}
+.info{padding:12px}
+.info h3{font-size:15px;margin:0 0 8px}
+.info p{font-size:12px;color:#b6a9c6;margin:0 0 10px}
+.tag{font-size:11px;color:#c7a4ff}
+.reader{
+ display:none;background:#1d1927;padding:22px;
+ border-radius:12px;margin-top:25px
+}
+.reader-page{
+ min-height:260px;background:#282033;
+ display:flex;justify-content:center;align-items:center;
+ text-align:center;padding:30px;margin:15px 0;
+ color:#d5c4e9;line-height:1.8
+}
+footer{text-align:center;color:#8f829d;padding:35px}
+@media(max-width:650px){
+ .grid{grid-template-columns:repeat(2,1fr);gap:11px}
+ .cover{height:155px}
+ nav a{margin-left:8px;font-size:12px}
+ .hero h1{font-size:25px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">📚 mangaklandestin2</div>
+ <nav>
+  <a href="#home">Home</a>
+  <a href="#manga">Manga</a>
+  <a href="#favorit">Favorit</a>
+ </nav>
+</header>
+
+<main id="home">
+ <section class="hero">
+  <h1>Dunia Manga Ada di Sini!</h1>
+  <p>Baca manga favoritmu dalam bahasa Indonesia.</p>
+  <input id="search" placeholder="🔍 Cari judul manga..."
+   oninput="render()">
+ </section>
+
+ <h2>Genre Manga</h2>
+ <div class="filters" id="filters">
+  <button class="active" onclick="setGenre('Semua',this)">Semua</button>
+  <button onclick="setGenre('Action',this)">Action</button>
+  <button onclick="setGenre('Fantasy',this)">Fantasy</button>
+  <button onclick="setGenre('Romance',this)">Romance</button>
+  <button onclick="setGenre('Comedy',this)">Comedy</button>
+ </div>
+
+ <section id="manga">
+  <h2>🔥 Manga Populer</h2>
+  <div class="grid" id="catalog"></div>
+ </section>
+
+ <section id="favorit">
+  <h2>❤️ Manga Favorit</h2>
+  <div class="grid" id="favorites"></div>
+ </section>
+
+ <section class="reader" id="reader">
+  <h2 id="readerTitle">Judul Manga</h2>
+  <p id="chapterTitle">Chapter 1</p>
+  <div class="reader-page" id="page">
+   Halaman contoh pembaca manga.
+   <br>Tambahkan halaman komik berlisensi di sini.
+  </div>
+  <button onclick="changeChapter(-1)">Sebelumnya</button>
+  <button onclick="changeChapter(1)">Selanjutnya</button>
+  <button onclick="closeReader()">Tutup</button>
+ </section>
+</main>
+
+<footer>
+ mangaklandestin2 © 2026 | Baca Manga dengan Nyaman
+</footer>
+
+<script>
+const mangas=[
+ {id:1,title:"Shadow Blade",genre:"Action",chapters:12,desc:"Petualangan seorang pendekar bayangan."},
+ {id:2,title:"Magic World",genre:"Fantasy",chapters:20,desc:"Dunia penuh sihir dan misteri."},
+ {id:3,title:"Love Story",genre:"Romance",chapters:8,desc:"Kisah cinta dua remaja."},
+ {id:4,title:"Funny Hero",genre:"Comedy",chapters:15,desc:"Pahlawan dengan tingkah kocak."},
+ {id:5,title:"Dragon Quest",genre:"Fantasy",chapters:18,desc:"Petualangan mencari naga legendaris."},
+ {id:6,title:"Dark Knight",genre:"Action",chapters:10,desc:"Ksatria yang melawan kegelapan."},
+ {id:7,title:"Spring Days",genre:"Romance",chapters:9,desc:"Kisah kehidupan sekolah."},
+ {id:8,title:"Crazy School",genre:"Comedy",chapters:14,desc:"Kehidupan sekolah penuh kejutan."}
+];
+
+let genre="Semua";
+let favorites=JSON.parse(localStorage.getItem("mangaklandestin2-fav")||"[]");
+let current=null;
+let chapter=1;
+
+function card(m){
+ return `<article class="card">
+ <div class="cover" onclick="openReader(${m.id})">
+ ${m.title}</div>
+ <div class="info">
+ <h3 onclick="openReader(${m.id})">${m.title}</h3>
+ <p>${m.desc}</p>
+ <span class="tag">${m.genre} · ${m.chapters} Chapter</span>
+ <p><button onclick="toggleFav(${m.id})">
+ ${favorites.includes(m.id)?"♥ Favorit":"♡ Favorit"}
+ </button></p>
+ </div></article>`;
+}
+
+function render(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const results=mangas.filter(m=>
+ (genre==="Semua"||m.genre===genre)&&
+ m.title.toLowerCase().includes(q)
+ );
+ document.getElementById("catalog").innerHTML=
+ results.length?results.map(card).join(""):"Manga tidak ditemukan.";
+ document.getElementById("favorites").innerHTML=
+ mangas.filter(m=>favorites.includes(m.id)).map(card).join("")
+ ||"Belum ada manga favorit.";
+}
+
+function setGenre(g,btn){
+ genre=g;
+ document.querySelectorAll(".filters button").forEach(b=>b.classList.remove("active"));
+ btn.classList.add("active");
+ render();
+}
+
+function toggleFav(id){
+ favorites=favorites.includes(id)?
+ favorites.filter(x=>x!==id):[...favorites,id];
+ localStorage.setItem("mangaklandestin2-fav",JSON.stringify(favorites));
+ render();
+}
+
+function openReader(id){
+ current=mangas.find(m=>m.id===id);
+ chapter=1;
+ updateReader();
+ document.getElementById("reader").style.display="block";
+ document.getElementById("reader").scrollIntoView({behavior:"smooth"});
+}
+
+function updateReader(){
+ document.getElementById("readerTitle").textContent=current.title;
+ document.getElementById("chapterTitle").textContent=
+ "Chapter "+chapter;
+ document.getElementById("page").textContent=
+ "Halaman contoh "+chapter+
+ ". Tempat menampilkan gambar manga yang kamu miliki izinnya.";
+}
+
+function changeChapter(n){
+ if(!current)return;
+ chapter=Math.max(1,Math.min(current.chapters,chapter+n));
+ updateReader();
+}
+
+function closeReader(){
+ document.getElementById("reader").style.display="none";
+}
+
+render();
+</script>
+</body>
+</html>
