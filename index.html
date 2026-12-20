@@ -168,7 +168,10 @@ let chapter=1;
 function card(m){
  return `<article class="card">
  <div class="cover" onclick="openReader(${m.id})">
- ${m.title}</div>
+ ${m.cover
+ ? `<img src="${m.cover}" alt="Sampul manga ${m.title}" style="width:100%;height:100%;object-fit:cover;">`
+ : m.title}
+</div>
  <div class="info">
  <h3 onclick="openReader(${m.id})">${m.title}</h3>
  <p>${m.desc}</p>
