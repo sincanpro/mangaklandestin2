@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -87,6 +86,7 @@ button{
  padding:10px 15px;
  cursor:pointer;
  font-weight:bold;
+ margin:3px;
 }
 
 button:hover{background:#8549d0}
@@ -122,7 +122,6 @@ h2{
 
 .card:hover{transform:translateY(-4px)}
 
-/* AREA COVER */
 .cover{
  width:100%;
  height:300px;
@@ -134,14 +133,12 @@ h2{
  overflow:hidden;
 }
 
-/* GAMBAR COVER TIDAK DIPOTONG */
 .cover img{
  width:auto;
  height:auto;
  max-width:100%;
  max-height:100%;
  object-fit:contain;
- object-position:center center;
  display:block;
  margin:auto;
 }
@@ -181,16 +178,34 @@ h2{
 }
 
 .reader-page{
+ width:100%;
  min-height:260px;
  background:#282033;
  display:flex;
+ flex-direction:column;
  justify-content:center;
  align-items:center;
  text-align:center;
- padding:30px;
+ padding:15px;
  margin:15px 0;
  color:#d5c4e9;
  line-height:1.8;
+ border-radius:10px;
+}
+
+.reader-page img{
+ display:block;
+ width:auto;
+ height:auto;
+ max-width:100%;
+ max-height:none;
+ object-fit:contain;
+ margin:0 auto 15px;
+}
+
+.reader-info{
+ color:#b6a9c6;
+ font-size:13px;
 }
 
 footer{
@@ -205,9 +220,7 @@ footer{
   gap:11px;
  }
 
- .cover{
-  height:260px;
- }
+ .cover{height:260px}
 
  nav a{
   margin-left:8px;
@@ -263,8 +276,10 @@ footer{
  <p id="chapterTitle">Chapter 1</p>
 
  <div class="reader-page" id="page">
-  Halaman contoh pembaca manga.
+  Halaman manga.
  </div>
+
+ <p class="reader-info" id="pageInfo"></p>
 
  <button onclick="changeChapter(-1)">Sebelumnya</button>
  <button onclick="changeChapter(1)">Selanjutnya</button>
@@ -338,6 +353,15 @@ const mangas=[
 }
 ];
 
+// DAFTAR GAMBAR HALAMAN MANGA
+const mangaPages={
+ 1:{
+  1:[
+   "https://raw.githubusercontent.com/sincanpro/mangaklandestin2/fe94e47c77e5625760064abc4d66167d77718cc6/images/Akira%20bagian%201.png"
+  ]
+ }
+};
+
 let genre="Semua";
 let favorites=[];
 
@@ -345,6 +369,7 @@ try{
  favorites=JSON.parse(
   localStorage.getItem("mangaklandestin2-fav")||"[]"
  );
+
  if(!Array.isArray(favorites)) favorites=[];
 }catch(e){
  favorites=[];
@@ -445,9 +470,40 @@ function updateReader(){
  document.getElementById("chapterTitle").textContent=
  "Chapter "+chapter;
 
- document.getElementById("page").textContent=
- "Halaman contoh "+chapter+
- ". Tempat menampilkan gambar manga yang kamu miliki izinnya.";
+ const page=document.getElementById("page");
+ const pageInfo=document.getElementById("pageInfo");
+
+ page.innerHTML="";
+
+ const images=mangaPages[current.id]?.[chapter] || [];
+
+ if(images.length){
+
+  images.forEach((src,index)=>{
+
+   const img=document.createElement("img");
+
+   img.src=src;
+   img.alt=current.title+" Chapter "+chapter+" Halaman "+(index+1);
+   img.loading="lazy";
+
+   img.onerror=function(){
+    this.alt="Gambar halaman gagal dimuat.";
+    this.style.display="none";
+    pageInfo.textContent="Gambar tidak ditemukan. Periksa nama file di GitHub.";
+   };
+
+   page.appendChild(img);
+  });
+
+  pageInfo.textContent="Chapter "+chapter+" · "+images.length+" halaman";
+
+ }else{
+
+  page.textContent="Halaman manga belum tersedia.";
+
+  pageInfo.textContent="Belum ada gambar untuk chapter ini.";
+ }
 }
 
 function changeChapter(n){
@@ -466,6 +522,3 @@ function closeReader(){
 
 render();
 </script>
-
-</body>
-</html>
