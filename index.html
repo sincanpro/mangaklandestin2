@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -206,6 +207,7 @@ h2{
 .reader-info{
  color:#b6a9c6;
  font-size:13px;
+ overflow-wrap:anywhere;
 }
 
 footer{
@@ -248,7 +250,9 @@ footer{
 <section class="hero">
  <h1>Dunia Manga Ada di Sini!</h1>
  <p>Baca manga favoritmu dalam bahasa Indonesia.</p>
- <input id="search" placeholder="🔍 Cari judul manga..." oninput="render()">
+ <input id="search" type="search"
+ placeholder="🔍 Cari judul manga..."
+ oninput="render()">
 </section>
 
 <h2>Genre Manga</h2>
@@ -272,7 +276,9 @@ footer{
 </section>
 
 <section class="reader" id="reader">
+
  <h2 id="readerTitle">Judul Manga</h2>
+
  <p id="chapterTitle">Chapter 1</p>
 
  <div class="reader-page" id="page">
@@ -284,6 +290,7 @@ footer{
  <button onclick="changeChapter(-1)">Sebelumnya</button>
  <button onclick="changeChapter(1)">Selanjutnya</button>
  <button onclick="closeReader()">Tutup</button>
+
 </section>
 
 </main>
@@ -298,6 +305,7 @@ const BASE =
 "https://raw.githubusercontent.com/sincanpro/mangaklandestin2/main/images/";
 
 const mangas=[
+
 {
  id:1,
  title:"Akira Pemburu Harta Karun",
@@ -306,6 +314,7 @@ const mangas=[
  desc:"Petualangan Akira mencari harta karun legendaris.",
  cover:BASE+"Akira%20Pemburu%20Harta%20Karun%20Cover.png"
 },
+
 {
  id:2,
  title:"Magic World",
@@ -313,6 +322,7 @@ const mangas=[
  chapters:20,
  desc:"Dunia penuh sihir dan misteri."
 },
+
 {
  id:3,
  title:"Love Story",
@@ -320,6 +330,7 @@ const mangas=[
  chapters:8,
  desc:"Kisah cinta dua remaja."
 },
+
 {
  id:4,
  title:"Funny Hero",
@@ -327,6 +338,7 @@ const mangas=[
  chapters:15,
  desc:"Pahlawan dengan tingkah kocak."
 },
+
 {
  id:5,
  title:"Dragon Quest",
@@ -334,6 +346,7 @@ const mangas=[
  chapters:18,
  desc:"Petualangan mencari naga legendaris."
 },
+
 {
  id:6,
  title:"Dark Knight",
@@ -341,6 +354,7 @@ const mangas=[
  chapters:10,
  desc:"Ksatria yang melawan kegelapan."
 },
+
 {
  id:7,
  title:"Spring Days",
@@ -348,6 +362,7 @@ const mangas=[
  chapters:9,
  desc:"Kisah kehidupan sekolah."
 },
+
 {
  id:8,
  title:"Crazy School",
@@ -355,28 +370,37 @@ const mangas=[
  chapters:14,
  desc:"Kehidupan sekolah penuh kejutan."
 }
+
 ];
 
-// DAFTAR GAMBAR HALAMAN MANGA
+// GAMBAR HALAMAN MANGA
 const mangaPages={
+
  1:{
   1:[
-   BASE+"Akira%20bagian%201.png"
+   "https://raw.githubusercontent.com/sincanpro/mangaklandestin2/main/images/Akira%20bagian%201.png"
   ]
  }
+
 };
 
 let genre="Semua";
 let favorites=[];
 
 try{
+
  favorites=JSON.parse(
   localStorage.getItem("mangaklandestin2-fav")||"[]"
  );
 
- if(!Array.isArray(favorites)) favorites=[];
+ if(!Array.isArray(favorites)){
+  favorites=[];
+ }
+
 }catch(e){
+
  favorites=[];
+
 }
 
 let current=null;
@@ -385,32 +409,47 @@ let chapter=1;
 function card(m){
 
  const cover=m.cover
- ? `<img src="${m.cover}" alt="Sampul manga ${m.title}" loading="lazy" onerror="this.style.display='none';this.parentElement.textContent='${m.title.replace(/'/g,"&#39;")}';">`
+ ? `<img src="${m.cover}"
+      alt="Sampul manga ${m.title}"
+      loading="lazy"
+      onerror="this.style.display='none';
+      this.parentElement.textContent='Sampul belum tersedia';">`
  : `<div class="cover-title">${m.title}</div>`;
 
  return `
  <article class="card">
+
   <div class="cover" onclick="openReader(${m.id})">
    ${cover}
   </div>
 
   <div class="info">
+
    <h3 onclick="openReader(${m.id})">${m.title}</h3>
+
    <p>${m.desc}</p>
-   <span class="tag">${m.genre} · ${m.chapters} Chapter</span>
+
+   <span class="tag">
+    ${m.genre} · ${m.chapters} Chapter
+   </span>
 
    <p>
     <button onclick="toggleFav(${m.id})">
      ${favorites.includes(m.id)?"♥ Favorit":"♡ Favorit"}
     </button>
    </p>
+
   </div>
- </article>`;
+
+ </article>
+ `;
+
 }
 
 function render(){
 
- const q=document.getElementById("search").value.toLowerCase();
+ const q=document.getElementById("search").value
+ .toLowerCase().trim();
 
  const results=mangas.filter(m=>
   (genre==="Semua"||m.genre===genre)&&
@@ -423,8 +462,10 @@ function render(){
   :"Manga tidak ditemukan.";
 
  document.getElementById("favorites").innerHTML=
-  mangas.filter(m=>favorites.includes(m.id)).map(card).join("")
+  mangas.filter(m=>favorites.includes(m.id))
+  .map(card).join("")
   ||"Belum ada manga favorit.";
+
 }
 
 function setGenre(g,btn){
@@ -437,6 +478,7 @@ function setGenre(g,btn){
  btn.classList.add("active");
 
  render();
+
 }
 
 function toggleFav(id){
@@ -445,17 +487,28 @@ function toggleFav(id){
  ?favorites.filter(x=>x!==id)
  :[...favorites,id];
 
- localStorage.setItem(
-  "mangaklandestin2-fav",
-  JSON.stringify(favorites)
- );
+ try{
+
+  localStorage.setItem(
+   "mangaklandestin2-fav",
+   JSON.stringify(favorites)
+  );
+
+ }catch(e){
+
+  console.log("Favorit tidak dapat disimpan.");
+
+ }
 
  render();
+
 }
 
 function openReader(id){
 
  current=mangas.find(m=>m.id===id);
+
+ if(!current)return;
 
  chapter=1;
 
@@ -465,11 +518,15 @@ function openReader(id){
 
  document.getElementById("reader")
  .scrollIntoView({behavior:"smooth"});
+
 }
 
 function updateReader(){
 
- document.getElementById("readerTitle").textContent=current.title;
+ if(!current)return;
+
+ document.getElementById("readerTitle").textContent=
+ current.title;
 
  document.getElementById("chapterTitle").textContent=
  "Chapter "+chapter;
@@ -478,6 +535,8 @@ function updateReader(){
  const pageInfo=document.getElementById("pageInfo");
 
  page.innerHTML="";
+
+ pageInfo.textContent="Memuat halaman manga...";
 
  const images=mangaPages[current.id]?.[chapter] || [];
 
@@ -488,39 +547,65 @@ function updateReader(){
    const img=document.createElement("img");
 
    img.src=src;
-   img.alt=current.title+" Chapter "+chapter+" Halaman "+(index+1);
-   img.loading="lazy";
+
+   img.alt=
+   current.title+" Chapter "+chapter+
+   " Halaman "+(index+1);
+
+   img.loading="eager";
+
+   img.onload=function(){
+
+    pageInfo.textContent=
+    "Chapter "+chapter+" · "+images.length+" halaman";
+
+   };
 
    img.onerror=function(){
-    page.textContent="Gambar gagal dimuat.";
-    pageInfo.textContent="Periksa nama file dan lokasi gambar di GitHub.";
+
+    img.remove();
+
+    pageInfo.textContent=
+    "Gambar gagal dimuat. Periksa URL gambar GitHub.";
+
+    if(!page.querySelector("img")){
+     page.textContent="Gambar manga tidak berhasil ditampilkan.";
+    }
+
    };
 
    page.appendChild(img);
-  });
 
-  pageInfo.textContent="Chapter "+chapter+" · "+images.length+" halaman";
+  });
 
  }else{
 
   page.textContent="Halaman manga belum tersedia.";
 
-  pageInfo.textContent="Belum ada gambar untuk chapter ini.";
+  pageInfo.textContent=
+  "Belum ada gambar untuk chapter ini.";
+
  }
+
 }
 
 function changeChapter(n){
 
  if(!current)return;
 
- chapter=Math.max(1,Math.min(current.chapters,chapter+n));
+ chapter=Math.max(
+  1,
+  Math.min(current.chapters,chapter+n)
+ );
 
  updateReader();
+
 }
 
 function closeReader(){
 
  document.getElementById("reader").style.display="none";
+
 }
 
 render();
