@@ -293,6 +293,10 @@ footer{
 </footer>
 
 <script>
+
+const BASE =
+"https://raw.githubusercontent.com/sincanpro/mangaklandestin2/main/images/";
+
 const mangas=[
 {
  id:1,
@@ -300,7 +304,7 @@ const mangas=[
  genre:"Fantasy",
  chapters:12,
  desc:"Petualangan Akira mencari harta karun legendaris.",
- cover:"https://raw.githubusercontent.com/sincanpro/mangaklandestin2/fe94e47c77e5625760064abc4d66167d77718cc6/images/Akira%20Pemburu%20Harta%20Karun%20Cover.png"
+ cover:BASE+"Akira%20Pemburu%20Harta%20Karun%20Cover.png"
 },
 {
  id:2,
@@ -357,7 +361,7 @@ const mangas=[
 const mangaPages={
  1:{
   1:[
-   "https://raw.githubusercontent.com/sincanpro/mangaklandestin2/fe94e47c77e5625760064abc4d66167d77718cc6/images/Akira%20bagian%201.png"
+   BASE+"Akira%20bagian%201.png"
   ]
  }
 };
@@ -488,9 +492,8 @@ function updateReader(){
    img.loading="lazy";
 
    img.onerror=function(){
-    this.alt="Gambar halaman gagal dimuat.";
-    this.style.display="none";
-    pageInfo.textContent="Gambar tidak ditemukan. Periksa nama file di GitHub.";
+    page.textContent="Gambar gagal dimuat.";
+    pageInfo.textContent="Periksa nama file dan lokasi gambar di GitHub.";
    };
 
    page.appendChild(img);
@@ -521,4 +524,8 @@ function closeReader(){
 }
 
 render();
+
 </script>
+
+</body>
+</html>
